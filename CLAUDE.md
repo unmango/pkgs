@@ -88,7 +88,7 @@ Renovate keeps `flake.lock` and leaves `pkgs/**` alone, since the lockfiles ther
 
 ## Gotchas
 
-- `make build` runs `nix build .#all`, a `linkFarm` of every package in `legacyPackages`, kept out of `packages` because CI would build it on any package's change. A placeholder/unfetchable hash fails CI's build. Keep in-progress packages out of `pkgs/default.nix`'s `packages`/`overlayAttrs` until real hashes exist.
+- `make build` runs `nix build .#all`, `legacyPackages.<system>.all`, a `linkFarm` of every package, kept out of `packages` because CI would build it on any package's change. A placeholder/unfetchable hash fails CI's build. Keep in-progress packages out of `pkgs/default.nix`'s `packages`/`overlayAttrs` until real hashes exist.
 - `packages` and the unfree entries of `legacyPackages` both filter on `meta.available`, which is false for an unfree package unless `flake.nix`'s `config.allowUnfreePredicate` names it. An unfree package missing from that list disappears from the flake outputs with no error.
 - `overlayAttrs` maps `skopeo` to `skopeo-nix2container`, so overlay consumers get the `nix:` transport without asking for it.
 - `overlayAttrs`' attribute names must not depend on `pkgs`: easyOverlay evaluates `pkgs/default.nix` with the overlay's final package set, so a name computed from `pkgs` (such as `unifiedDerivations`) is infinite recursion for consumers. `overlayAttrs` takes `basePackages`, and `checks.overlay` guards this.

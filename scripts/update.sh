@@ -47,22 +47,22 @@ list() {
 # Prints when the GitHub source's pinned rev was released, or nothing when it
 # isn't a GitHub source.
 released() {
-  local src owner repo rev date
-  src=$(nix eval --json ".#$1.src" --apply 's: { owner = s.owner or ""; repo = s.repo or ""; rev = s.rev or ""; }') || return 0
+  local src owner repo rev at
+  src=$(nix eval --json ".#$1.src" --apply 's: { owner = s.owner or ""; repo = s.repo or ""; rev = if s.tag or null != null then s.tag else s.rev or ""; }') || return 0
   owner=$(jq -r .owner <<<"$src")
   repo=$(jq -r .repo <<<"$src")
   rev=$(jq -r .rev <<<"$src")
   [[ -n $owner && -n $repo && -n $rev ]] || return 0
   # gh prints an error's body to stdout. A tag without a release falls back
   # to its commit's date.
-  date=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null) ||
-    date=$(gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null) ||
-    date=
-  echo "$date"
+  at=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null) ||
+    at=$(gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null) ||
+    at=
+  echo "$at"
 }
 
 bump() {
-  local name=$1 dir="pkgs/$1" old new date
+  local name=$1 dir="pkgs/$1" days=${MIN_RELEASE_AGE_DAYS:-3} old new at
   local -a extra=()
   old=$(pin version "$dir/default.nix")
   # nix-update regenerates a vendored lockfile from the unpacked src before
@@ -78,9 +78,9 @@ bump() {
     return 1
   fi
 
-  date=$(released "$name")
-  if [[ -n $date ]] && (($(date -d "$date" +%s) > $(date +%s) - ${MIN_RELEASE_AGE_DAYS:-3} * 86400)); then
-    echo "$name $new was released $date, under ${MIN_RELEASE_AGE_DAYS:-3} days ago" >&2
+  at=$(released "$name")
+  if [[ -n $at ]] && (($(date -d "$at" +%s) > $(date +%s) - days * 86400)); then
+    echo "$name $new was released $at, under $days days ago" >&2
     git checkout -- "$dir"
     return
   fi
