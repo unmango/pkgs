@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Update automation: bump every wired-up package to its latest upstream
-# release with nix-update, regenerate whatever vendored dependency manifest
-# the package carries, and open one pull request per package that builds.
-set -uo pipefail
+# Package updates, run by unmango/ci's package-updates.yml:
+#   update.sh --list         prints each package nix-update can bump
+#   update.sh --bump <name>  bumps it, builds it, and prints "<name>: <old> -> <new>" last
+# --bump exits 3 when the bump doesn't build.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-cd "$repo_root" || exit 1
-
-# Packages nix-update can't drive end to end. Reported as needing a manual
-# bump instead of being attempted.
+# Packages nix-update can't drive end to end.
 # Quoted keys: shfmt reads a bare hyphenated index as arithmetic and would
 # rewrite [aspire-cli] to [aspire - cli].
 declare -A manual_only=(
@@ -21,236 +19,88 @@ declare -A manual_only=(
   ["unified"]="a package set, not a package: each upstream repo carries a vendored lockfile and, for monorepos, a workspaces.json from workspaces.sh"
 )
 
-# createCommitOnBranch needs the repository's name-with-owner in its input.
-repo_slug=$(gh repo view --json nameWithOwner --jq .nameWithOwner) || exit 1
-
-failures=()
-updates=()
-manual=()
-skipped=()
-
-# Extracts the first `<attr> = "<value>";` assignment from a nix file.
 pin() { sed -n 's/^[[:space:]]*'"$1"' = "\(.*\)";/\1/p' "$2" | head -n1; }
 
-# Records a failed bump and restores the work tree; uses the caller's locals.
-fail() {
-  echo "  $1"
-  failures+=("$name: $1 ($old_version -> $new_version)")
-  git checkout -- "$dir"
+list() {
+  local dir name version
+  for dir in pkgs/*/; do
+    dir=${dir%/}
+    name=$(basename "$dir")
+    [[ -f $dir/default.nix ]] || continue
+    # Packages blocked on an upstream fix are left out of pkgs/default.nix.
+    grep -q "callPackage \./$name " pkgs/default.nix || continue
+
+    if [[ -n ${manual_only[$name]:-} ]]; then
+      echo "$name: needs a manual bump: ${manual_only[$name]}" >&2
+      continue
+    fi
+    version=$(pin version "$dir/default.nix")
+    # An unstable pin tracks a commit on a source with no usable releases.
+    if [[ -z $version || $version == *unstable-* ]]; then
+      echo "$name: skipped, no release version pinned (${version:-none})" >&2
+      continue
+    fi
+    echo "$name"
+  done
 }
 
-# Refreshes the vendored dependency manifest a package pins alongside its
-# derivation. Only gomod2nix is handled here: nix-update recognizes the
-# fetchers it knows (nugetDeps, cargoHash, npmDepsHash) and refreshes those
-# itself, but a gomod2nix.toml is opaque to it.
-regen_deps() {
-  if [[ -f "$dir/gomod2nix.toml" ]]; then
-    echo "  regenerating gomod2nix.toml"
-    nix run ".#$name.update-deps" "$repo_root/$dir/gomod2nix.toml"
-  fi
+# Prints when the GitHub source's pinned rev was released, or nothing when it
+# isn't a GitHub source.
+released() {
+  local src owner repo rev date
+  src=$(nix eval --json ".#$1.src" --apply 's: { owner = s.owner or ""; repo = s.repo or ""; rev = s.rev or ""; }') || return 0
+  owner=$(jq -r .owner <<<"$src")
+  repo=$(jq -r .repo <<<"$src")
+  rev=$(jq -r .rev <<<"$src")
+  [[ -n $owner && -n $repo && -n $rev ]] || return 0
+  # gh prints an error's body to stdout. A tag without a release falls back
+  # to its commit's date.
+  date=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null) ||
+    date=$(gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null) ||
+    date=
+  echo "$date"
 }
 
-# Commits the package's changed files on a new branch and opens a pull
-# request for them. Commits go through createCommitOnBranch rather than
-# git push because main's ruleset requires GitHub-signed commits, and the
-# API signs what it commits; the mutation needs an existing branch, so the
-# ref is created first.
-open_pr() {
-  local branch="$1" head_sha files=()
-  mapfile -t files < <(git diff --name-only -- "$dir")
-
-  # DRY_RUN exercises everything up to the point of touching the remote,
-  # which is what a local run wants.
-  if [[ -n ${DRY_RUN:-} ]]; then
-    echo "  dry run, would open $branch with: ${files[*]}"
-    git checkout -- "$dir"
-    return
-  fi
-
-  head_sha=$(git rev-parse HEAD)
-  gh api "repos/{owner}/{repo}/git/refs" \
-    -f ref="refs/heads/$branch" -f sha="$head_sha" >/dev/null ||
-    {
-      fail "branch create failed"
-      return 1
-    }
-
-  delete_branch() { gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/$branch" >/dev/null; }
-
-  # shellcheck disable=SC2016 # $input is a GraphQL variable, not a shell one
-  local mutation='mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }'
-  local payload
-  payload=$(
-    for f in "${files[@]}"; do
-      jq -n --arg path "$f" --arg contents "$(base64 -w0 "$f")" \
-        '{path: $path, contents: $contents}'
-    done | jq -s \
-      --arg query "$mutation" \
-      --arg repo "$repo_slug" \
-      --arg branch "$branch" \
-      --arg oid "$head_sha" \
-      --arg message "$name: $old_version -> $new_version" \
-      '{query: $query, variables: {input: {
-          branch: {repositoryNameWithOwner: $repo, branchName: $branch},
-          expectedHeadOid: $oid,
-          message: {headline: $message},
-          fileChanges: {additions: .}
-        }}}'
-  )
-
-  gh api graphql --input - <<<"$payload" >/dev/null ||
-    {
-      delete_branch
-      fail "commit create failed"
-      return 1
-    }
-
-  # The change now lives only on the remote branch; reset the work tree so
-  # the next package starts from a clean checkout.
-  git checkout -- "$dir"
-
-  gh pr create --title "$name: $old_version -> $new_version" --head "$branch" \
-    --body "Automated update to the latest upstream release." ||
-    {
-      delete_branch
-      fail "gh pr create failed"
-      return 1
-    }
-
-  # Queued behind main's required build check rather than merged outright.
-  # A bump whose build breaks in CI stays open for a person to look at.
-  gh pr merge --auto --squash "$branch" ||
-    echo "  auto-merge could not be enabled, leaving the PR open"
-}
-
-# Runs nix-update, refreshes vendored dependencies, builds, and opens a PR.
-attempt_bump() {
-  local new_version="" branch
-
+bump() {
+  local name=$1 dir="pkgs/$1" old new date
   local -a extra=()
-  # buildNpmPackage sources with a vendored lockfile: nix-update can regenerate
-  # it from the unpacked src before refreshing npmDepsHash.
-  [[ -f "$dir/package-lock.json" ]] && extra+=(--generate-lockfile)
+  old=$(pin version "$dir/default.nix")
+  # nix-update regenerates a vendored lockfile from the unpacked src before
+  # refreshing npmDepsHash.
+  [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
 
-  nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" ||
-    {
-      new_version="?"
-      fail "nix-update failed"
-      return
-    }
+  nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
+  git diff --quiet -- "$dir" && return
 
-  if git diff --quiet -- "$dir"; then
-    echo "  up to date ($old_version)"
-    return
+  new=$(pin version "$dir/default.nix")
+  if [[ -z $new || $new == "$old" ]]; then
+    echo "nix-update changed files without changing the version" >&2
+    return 1
   fi
 
-  new_version=$(pin version "$dir/default.nix")
-  [[ -n $new_version && $new_version != "$old_version" ]] ||
-    {
-      new_version="?"
-      fail "nix-update changed files without changing the version"
-      return
-    }
-
-  echo "  $old_version -> $new_version"
-
-  # A bump stays pending until a human merges it; don't push over its branch.
-  branch="update-$name-$new_version"
-  if [[ $(gh pr list --head "$branch" --state open --json number --jq 'length') != "0" ]]; then
-    echo "  PR already open for $branch, skipping"
+  date=$(released "$name")
+  if [[ -n $date ]] && (($(date -d "$date" +%s) > $(date +%s) - ${MIN_RELEASE_AGE_DAYS:-3} * 86400)); then
+    echo "$name $new was released $date, under ${MIN_RELEASE_AGE_DAYS:-3} days ago" >&2
     git checkout -- "$dir"
-    skipped+=("$name: PR already open for $new_version")
     return
   fi
 
-  regen_deps || {
-    fail "dependency regeneration failed"
-    return
-  }
+  # nix-update can't see into a gomod2nix.toml.
+  if [[ -f $dir/gomod2nix.toml ]]; then
+    nix run ".#$name.update-deps" "$PWD/$dir/gomod2nix.toml" >&2
+  fi
 
-  nix build ".#$name" || {
-    fail "build failed, discarding change"
-    return
-  }
-
-  open_pr "$branch" || return
-  updates+=("$name: $old_version -> $new_version")
+  local code=0
+  nix build --no-link ".#$name" >&2 || code=3
+  echo "$name: $old -> $new"
+  return "$code"
 }
 
-for dir in pkgs/*/; do
-  dir=${dir%/}
-  name=$(basename "$dir")
-  [[ -f "$dir/default.nix" ]] || continue
-
-  # A directory under pkgs/ isn't necessarily a package: ones blocked on an
-  # upstream fix are deliberately left out of pkgs/default.nix.
-  grep -q "callPackage \./$name " pkgs/default.nix || continue
-
-  echo "== $name =="
-
-  if [[ -n ${manual_only[$name]:-} ]]; then
-    echo "  needs manual bump: ${manual_only[$name]}"
-    manual+=("$name: ${manual_only[$name]}")
-    continue
-  fi
-
-  old_version=$(pin version "$dir/default.nix")
-  if [[ -z $old_version ]]; then
-    echo "  skip: no version pin in $dir/default.nix"
-    skipped+=("$name: no version pin")
-    continue
-  fi
-
-  # An unstable pin tracks a commit on a source with no usable releases;
-  # picking a new commit is a person's call.
-  if [[ $old_version == *unstable-* ]]; then
-    echo "  skip: unstable pin, upstream has no releases ($old_version)"
-    skipped+=("$name: unstable pin ($old_version)")
-    continue
-  fi
-
-  attempt_bump
-done
-
-# Prints "<label>: <count>" followed by one indented line per entry.
-report() {
-  local label="$1"
-  shift
-  echo "$label: $#"
-  (($# == 0)) || printf '  %s\n' "$@"
-}
-
-# Same, as a markdown section for the workflow run's summary page.
-report_md() {
-  local label="$1"
-  shift
-  printf '### %s (%s)\n\n' "$label" "$#"
-  if (($# > 0)); then
-    printf -- '- %s\n' "$@"
-  else
-    echo "_none_"
-  fi
-  echo
-}
-
-echo
-echo "== summary =="
-report updated "${updates[@]}"
-report "manual bumps needed" "${manual[@]}"
-report skipped "${skipped[@]}"
-report failed "${failures[@]}"
-
-if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
-  {
-    echo "## Update automation"
-    echo
-    report_md "Updated" "${updates[@]}"
-    report_md "Manual bumps needed" "${manual[@]}"
-    report_md "Skipped" "${skipped[@]}"
-    report_md "Failed" "${failures[@]}"
-  } >>"$GITHUB_STEP_SUMMARY"
-fi
-
-if ((${#failures[@]} > 0)); then
-  exit 1
-fi
+case ${1:-} in
+--list) list ;;
+--bump) bump "${2:?--bump needs a package name}" ;;
+*)
+  echo "usage: $0 --list | --bump <name>" >&2
+  exit 2
+  ;;
+esac

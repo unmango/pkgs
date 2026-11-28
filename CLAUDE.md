@@ -20,7 +20,7 @@ After changing `go.mod` in any Go package, run `make deps` (or `nix run .#<name>
 
 `flake-parts`-based flake. All packages are `perSystem` outputs, exposed via `packages.<system>.<name>` and re-exported in `overlayAttrs` for `overlays.default`.
 
-Unfree vendor binaries are the exception: they live in `pkgs/default.nix`'s `unfreePackages` attrset, which feeds `legacyPackages.<system>.<name>` and `overlayAttrs` but not `packages`. `make build` builds `packages.<system>.default`, which links every package, so a package there is built by CI and pushed to the public cachix caches, which would redistribute the vendor's binary. See `claude-desktop` and `coderabbit`.
+Unfree vendor binaries are the exception: they live in `pkgs/default.nix`'s `unfreePackages` attrset, which feeds `legacyPackages.<system>.<name>` and `overlayAttrs` but not `packages`. CI builds every package and pushes it to the public cachix cache, which would redistribute the vendor's binary. See `claude-desktop` and `coderabbit`.
 
 **`pkgs/default.nix`** — central wiring: builds a custom `callPackage` that injects `buildGoApplication` (from gomod2nix) and `nix2container`, then calls each package derivation. This is the file to edit when adding a new package.
 
@@ -72,24 +72,23 @@ The `add-package` skill in `.claude/skills/` walks this end to end; `code-review
 
 ## Update automation
 
-`scripts/update.sh`, run daily by `.github/workflows/update.yml`, bumps every wired-up package to its latest upstream release:
+`.github/workflows/package-updates.yml` calls `unmango/ci`'s `package-updates.yml` every Friday evening, Chicago time, which runs `scripts/update.sh` in two modes:
 
-1. Skip packages listed in the script's `manual_only` map, packages absent from `pkgs/default.nix`, and `unstable-` pins.
-1. `nix-update --flake <name> --override-filename pkgs/<name>/default.nix` rewrites `version` and the source hashes. `--flake` is required (there's no top-level `default.nix` to import) and `--override-filename` names the file to rewrite directly.
-1. Regenerate `gomod2nix.toml` via the package's `update-deps` if it has one. Other vendored manifests (`nugetDeps`, `cargoHash`, `npmDepsHash`) are nix-update's own job; gomod2nix is opaque to it.
-1. `nix build .#<name>`, then commit the package directory's changed files on `update-<name>-<version>` and open a pull request with auto-merge enabled.
+1. `--list` prints every wired-up package, skipping the script's `manual_only` map, packages absent from `pkgs/default.nix`, and `unstable-` pins.
+1. `--bump <name>` runs `nix-update --flake <name> --override-filename pkgs/<name>/default.nix`. `--flake` is required (there's no top-level `default.nix` to import) and `--override-filename` names the file to rewrite directly. A GitHub release younger than `MIN_RELEASE_AGE_DAYS` (3) is dropped until a later run. It then regenerates `gomod2nix.toml` through the package's `update-deps`, since gomod2nix is opaque to nix-update, builds the package, and prints `<name>: <old> -> <new>` last; it exits 3 when the build fails.
 
-Commits go through the GraphQL `createCommitOnBranch` mutation rather than `git push`, because main's ruleset requires GitHub-signed commits and the API signs what it commits. The workflow authenticates with the `UPDATE_TOKEN` PAT: `GITHUB_TOKEN`'s commits are unattributed (which the ruleset requires an extra approval for) and its pull requests don't trigger the required `build` check.
-
-Each package is independent — a failure is recorded and the run continues, and the script exits non-zero only if something failed. Run it locally with `DRY_RUN=1 ./scripts/update.sh` to stop short of touching the remote.
+The reusable workflow commits each bump on `update/<name>` as the `package-updates` App, opens or retitles one PR per package with auto-merge on, labels an unbuildable one `renovate:needs-human`, and rewrites the pinned "Package update failures" issue.
+Run a bump locally with `nix develop -c ./scripts/update.sh --bump <name>`.
 
 ## CI
 
-`make check build` runs on every push/PR across a 3-system matrix (x86_64-linux, aarch64-linux, aarch64-darwin), pulling from the `unstoppablemango` and `mangopkgs` cachix caches. A separate `codegen` job runs `make generate` and fails if the README diff is non-empty — keep the generated table committed.
+`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds only the checks and packages whose `.drv` changed, on x86_64-linux, aarch64-linux and aarch64-darwin, and pushes packages built on `main` to the `unstoppablemango` cachix cache. A weekly scheduled run builds everything. A separate `codegen` job runs `make generate` and fails if the README diff is non-empty, so keep the generated table committed. `required`, the check `main` requires, needs both.
+
+Renovate keeps `flake.lock` and leaves `pkgs/**` alone, since the lockfiles there are vendored from upstream and belong to the package updates.
 
 ## Gotchas
 
-- CI runs `make check build`: `nix flake check` does lint + eval, and `make build` runs `nix build .#`, where `packages.<system>.default` is a `linkFarm` of every other package. A placeholder/unfetchable hash will fail the build step. Keep in-progress packages out of `pkgs/default.nix`'s `packages`/`overlayAttrs` until real hashes exist.
+- `make build` runs `nix build .#all`, a `linkFarm` of every package in `legacyPackages`, kept out of `packages` because CI would build it on any package's change. A placeholder/unfetchable hash fails CI's build. Keep in-progress packages out of `pkgs/default.nix`'s `packages`/`overlayAttrs` until real hashes exist.
 - `packages` and the unfree entries of `legacyPackages` both filter on `meta.available`, which is false for an unfree package unless `flake.nix`'s `config.allowUnfreePredicate` names it. An unfree package missing from that list disappears from the flake outputs with no error.
 - `overlayAttrs` maps `skopeo` to `skopeo-nix2container`, so overlay consumers get the `nix:` transport without asking for it.
 - `overlayAttrs`' attribute names must not depend on `pkgs`: easyOverlay evaluates `pkgs/default.nix` with the overlay's final package set, so a name computed from `pkgs` (such as `unifiedDerivations`) is infinite recursion for consumers. `overlayAttrs` takes `basePackages`, and `checks.overlay` guards this.
