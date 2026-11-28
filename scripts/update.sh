@@ -53,12 +53,16 @@ released() {
   repo=$(jq -r .repo <<<"$src")
   rev=$(jq -r .rev <<<"$src")
   [[ -n $owner && -n $repo && -n $rev ]] || return 0
-  # gh prints an error's body to stdout. A tag without a release falls back
-  # to its commit's date.
-  at=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null) ||
-    at=$(gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null) ||
-    at=
-  echo "$at"
+  # gh prints an error's body to stdout. Only a tag without a release falls
+  # back to its commit's date; any other failure fails the bump.
+  if at=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null); then
+    echo "$at"
+  elif [[ $at == *'"Not Found"'* ]]; then
+    gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null || true
+  else
+    echo "release lookup for $owner/$repo $rev failed" >&2
+    return 1
+  fi
 }
 
 bump() {
