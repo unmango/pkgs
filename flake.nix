@@ -106,7 +106,7 @@
                 overlays = [ inputs.self.overlays.default ];
               };
             in
-            pkgs.writeText "overlay-eval" consumer.mmake.name;
+            pkgs.writeText "overlay-eval" consumer.gossamer.name;
 
           devShells.default = pkgs.mkShellNoCC {
             packages = with pkgs; [
