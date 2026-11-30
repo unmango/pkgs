@@ -63,7 +63,6 @@
         likec4-lsp = callPackage ./likec4-lsp { };
         lsmcp = callPackage ./lsmcp { };
         lsp4j-mcp = callPackage ./lsp4j-mcp { };
-        mmake = callPackage ./mmake { };
         nix2container-bin = callPackage ./nix2container-bin {
           inherit (inputs'.nix2container.packages) nix2container-bin;
         };
