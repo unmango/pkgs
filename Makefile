@@ -1,7 +1,7 @@
 GO_PKGS := chart-releaser gitlab-operator-v2 gremlins kube-vip kubectl-get-all kubectl-get-resources kubectl-slice kubernetes-mcp-server oc-mirror openshift-installer podman-mcp-server slackdump terraform-plugin-codegen-framework terraform-plugin-codegen-openapi terraform-provider-pfsense
 
 build:
-	nix build .#
+	nix build .#all
 
 update:
 	nix flake update

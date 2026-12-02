@@ -108,9 +108,9 @@
 
       packages = unifiedDerivations // basePackages;
 
-      # Unfree, prebuilt vendor binaries. Held out of `packages` because
-      # packages.default links every package, `make build` builds it, and CI pushes the results
-      # to the public caches, which would redistribute the vendor's binary.
+      # Unfree, prebuilt vendor binaries. Held out of `packages` because CI
+      # builds every package and pushes it to the public cache, which would
+      # redistribute the vendor's binary.
       # Reachable as legacyPackages.<system>.<name> and through overlays.default.
       unfreePackages = {
         claude-desktop = callPackage ./claude-desktop { };
@@ -122,16 +122,16 @@
         # Its services are passthru attributes (unifi-os-server.core, .network, ...).
         unifi-os-server = callPackage ./unifi-os-server { };
       };
+
+      available = lib.filterAttrs (_: pkg: pkg.meta.available or true);
     in
     {
-      packages =
-        let
-          available = lib.filterAttrs (_: pkg: pkg.meta.available or true) packages;
-        in
-        available // { default = pkgs.linkFarm "mangopkgs" available; };
+      packages = available packages;
 
-      legacyPackages = (lib.filterAttrs (_: pkg: pkg.meta.available or true) unfreePackages) // {
+      legacyPackages = available unfreePackages // {
         inherit unifiedPackages;
+        # Not a package, or CI would rebuild it on every bump.
+        all = pkgs.linkFarm "mangopkgs" (available packages);
         # The unified set is one row: its members are mostly lint rules, which
         # would swamp the table.
         packagesTable = import ../lib/packages.nix (

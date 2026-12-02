@@ -1,0 +1,26 @@
+name: Package updates
+
+on:
+  schedule:
+    # After 6 PM Friday in Chicago, under CDT or CST.
+    - cron: "17 0 * * 6"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  updates:
+    uses: unmango/ci/.github/workflows/package-updates.yml@30ae545a17dc3cd88663c8d0aa92ae374b62779c
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    with:
+      list: nix develop -c ./scripts/update.sh --list
+      bump: nix develop -c ./scripts/update.sh --bump
+      client-id: ${{ vars.PACKAGE_UPDATES_APP_CLIENT_ID }}
+    secrets:
+      PACKAGE_UPDATES_APP_PRIVATE_KEY: ${{ secrets.PACKAGE_UPDATES_APP_PRIVATE_KEY }}
