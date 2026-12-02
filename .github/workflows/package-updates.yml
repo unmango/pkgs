@@ -2,7 +2,7 @@ name: Package updates
 
 on:
   schedule:
-    # 00:17 UTC Saturday: after 6 PM Friday in Chicago, under CDT or CST.
+    # After 6 PM Friday in Chicago, under CDT or CST.
     - cron: "17 0 * * 6"
   workflow_dispatch:
 

@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Package updates, run by unmango/ci's package-updates.yml:
-#   update.sh --list         prints each package nix-update can bump
-#   update.sh --bump <name>  bumps it, builds it, and prints "<name>: <old> -> <new>" last
-# --bump exits 3 when the bump doesn't build.
+# package-updates.yml reads --bump's last stdout line as the PR title, and exit 3 as a failed build.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
@@ -44,8 +41,7 @@ list() {
   done
 }
 
-# Prints when the GitHub source's pinned rev was released, or nothing when it
-# isn't a GitHub source.
+# Prints the pinned rev's release date, or nothing for a non-GitHub source.
 released() {
   local src owner repo rev at
   src=$(nix eval --json ".#$1.src" --apply 's: { owner = s.owner or ""; repo = s.repo or ""; rev = if s.tag or null != null then s.tag else s.rev or ""; }') || return 0
@@ -53,8 +49,7 @@ released() {
   repo=$(jq -r .repo <<<"$src")
   rev=$(jq -r .rev <<<"$src")
   [[ -n $owner && -n $repo && -n $rev ]] || return 0
-  # gh prints an error's body to stdout. Only a tag without a release falls
-  # back to its commit's date; any other failure fails the bump.
+  # gh prints the error body to stdout. Only a 404 falls back to the commit date.
   if at=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null); then
     echo "$at"
   elif [[ $at == *'"Not Found"'* ]]; then
@@ -69,8 +64,6 @@ bump() {
   local name=$1 dir="pkgs/$1" days=${MIN_RELEASE_AGE_DAYS:-3} old new at
   local -a extra=()
   old=$(pin version "$dir/default.nix")
-  # nix-update regenerates a vendored lockfile from the unpacked src before
-  # refreshing npmDepsHash.
   [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
 
   nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2

@@ -131,7 +131,7 @@
 
       legacyPackages = available unfreePackages // {
         inherit unifiedPackages;
-        # Not a package: CI builds each changed package, and this changes with any of them.
+        # Not a package, or CI would rebuild it on every bump.
         all = pkgs.linkFarm "mangopkgs" (available packages);
         # The unified set is one row: its members are mostly lint rules, which
         # would swamp the table.
