@@ -36,5 +36,5 @@ Migrated from [UnstoppableMango/nix](https://github.com/UnstoppableMango/nix/tre
 - Terraform providers and codegen plugins
 - .NET / Aspire tooling (`aspire-cli`)
 - Helm tooling (`chart-releaser`)
-- Misc CLI tools (`mmake`, `awxkit`, `smarter-device-manager`)
+- Misc CLI tools (`awxkit`, `smarter-device-manager`)
 - Container images (`github-runner`, `hercules-ci-agent`) — exposed via `passthru.image` on the corresponding nixpkgs packages in `overlays.default`

@@ -6,6 +6,7 @@
   makeWrapper,
   nix-update-script,
   rustPlatform,
+  stdenv,
 }:
 let
   version = "0.78.6";
@@ -18,7 +19,7 @@ rustPlatform.buildRustPackage {
     owner = "danpozmanter";
     repo = "gossamer";
     rev = "v${version}";
-    hash = "sha256-5VHJFIb2HelV9Utx46OSuDJKM6mxVMEOh7lU4AOuJWI=";
+    hash = "sha256-Zfb7Tj4BIUQk0b8GYGINAkQZqWb0H1WR/8spyzLAffU=";
   };
 
   cargoHash = "sha256-JfYgNahIhkJ3qN2tmG59okT+azX4YdHRbzc+JRUmSlY=";
@@ -27,9 +28,10 @@ rustPlatform.buildRustPackage {
   # to produce the staticlib. In Nix's sandbox the nested invocation succeeds
   # but produces no file (vendor/env mismatch in subprocess). Pre-building here
   # so the file exists at the expected path when build.rs tries to copy it.
+  # On macOS, build.rs suffixes that path with the deployment target.
   preBuild = ''
     cargo build -p gossamer-runtime \
-      --target-dir target/runtime-staticlib \
+      --target-dir target/runtime-staticlib${lib.optionalString stdenv.hostPlatform.isDarwin "-macos$MACOSX_DEPLOYMENT_TARGET"} \
       --release \
       --offline
   '';
