@@ -93,8 +93,7 @@
             ];
           };
 
-          # A passthru, so packages.default (and with it `make build`) never
-          # reaches it; this is what builds it in CI.
+          # A passthru, which CI builds only as a check.
           checks.likec4-env = config.packages.likec4.env;
 
           # Applies overlays.default to plain nixpkgs, the way a consumer does.
@@ -106,7 +105,7 @@
                 overlays = [ inputs.self.overlays.default ];
               };
             in
-            pkgs.writeText "overlay-eval" consumer.mmake.name;
+            pkgs.writeText "overlay-eval" consumer.gossamer.name;
 
           devShells.default = pkgs.mkShellNoCC {
             packages = with pkgs; [

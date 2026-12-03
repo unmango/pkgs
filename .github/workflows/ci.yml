@@ -4,64 +4,42 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "41 7 * * 1"
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: build (${{ matrix.name }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: x86_64-linux
-            runs-on: ubuntu-latest
-          - name: aarch64-linux
-            runs-on: ubuntu-24.04-arm
-          - name: aarch64-darwin
-            runs-on: macos-latest
-    runs-on: ${{ matrix.runs-on }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
-        with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-          cachix_name: mangopkgs
-          cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          extra_nix_config: |
-            # Trigger Nix GC on GitHub-hosted runners when < 3GiB free; keep up to 10GiB free.
-            min-free = 3221225472
-            max-free = 10737418240
-            # Trust the substituter/key the flake declares via nixConfig.
-            accept-flake-config = true
-            allow-import-from-derivation = false
-
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: unstoppablemango
-
-      - run: make check build
+  collection:
+    uses: unmango/ci/.github/workflows/collection-ci.yml@30ae545a17dc3cd88663c8d0aa92ae374b62779c
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: write
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
   codegen:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-          cachix_name: mangopkgs
-          cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          extra_nix_config: |
-            # Trigger Nix GC on GitHub-hosted runners when < 3GiB free; keep up to 10GiB free.
-            min-free = 3221225472
-            max-free = 10737418240
-            # Trust the substituter/key the flake declares via nixConfig.
-            accept-flake-config = true
-            allow-import-from-derivation = false
-
-      - uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
-        with:
-          name: unstoppablemango
+          github_access_token: ${{ github.token }}
 
       - run: nix develop -c make generate
       - run: git diff --exit-code
+
+  required:
+    needs: [collection, codegen]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success" or .result == "skipped")' <<<"$NEEDS"
