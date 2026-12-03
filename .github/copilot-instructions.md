@@ -70,6 +70,5 @@ Go packages pass `modules = ./gomod2nix.toml;` and typically inject version info
 
 ## CI
 
-- `nix flake check` — lint (statix, deadnix, actionlint) + eval
-- `nix build .#` — builds all packages listed in the Makefile
+- `collection-ci.yml` from `unmango/ci`: builds the checks and packages whose `.drv` changed, on three systems
 - `codegen` job — runs `make generate` and fails if `README.md` diff is non-empty; keep the generated table committed
