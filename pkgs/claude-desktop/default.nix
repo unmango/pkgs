@@ -54,18 +54,18 @@
 # https://downloads.claude.ai/claude-desktop/apt/stable/dists/stable/main/binary-amd64/Packages
 # and the binary-arm64 sibling, then move `version` and both hashes together.
 let
-  version = "1.46388.2";
+  version = "18.19841.1";
 
   poolBase = "https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/claude-desktop";
 
   srcs = {
     x86_64-linux = {
       url = "${poolBase}/claude-desktop_${version}_amd64.deb";
-      hash = "sha256-mL9U6F5JFgaMQoFFmw8EMdj/aANHc/PumDEdcgZWarE=";
+      hash = "sha256-4oakiXFUuHA/8/+Cy6CaQM+eyKgJcGSwahXOqfTiSVk=";
     };
     aarch64-linux = {
       url = "${poolBase}/claude-desktop_${version}_arm64.deb";
-      hash = "sha256-uUSiFUUogVu0dr+x5wkfij4ymzxn9sEd6NQWaKYDvZ4=";
+      hash = "sha256-3jSz6N10KBPTU7+Ef/bu4VDkeffwjBL49pkXyQnFUhs=";
     };
   };
 in
@@ -110,6 +110,7 @@ stdenv.mkDerivation {
     nspr
     nss
     pango
+    pipewire # DT_NEEDED of @ant/claude-native's binding
     stdenv.cc.cc.lib # libstdc++ for node-pty, libgcc_s
     systemd
   ];
