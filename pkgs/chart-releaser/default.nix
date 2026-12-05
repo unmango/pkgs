@@ -14,12 +14,12 @@
   yamllint,
 }:
 let
-  version = "1.8.1";
+  version = "1.10.1";
   src = fetchFromGitHub {
     owner = "helm";
     repo = "chart-releaser";
     rev = "v${version}";
-    hash = "sha256-h1czHb/xK+kOEK4TJhMnwnLeVmQm52C8dTUy+fahJ90=";
+    hash = "sha256-RLlKRD690C3LTIGhmWNNlN6dRuTRCHu0QstufZ6+JBs=";
   };
 in
 buildGoApplication {
