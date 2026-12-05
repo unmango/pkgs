@@ -6,12 +6,12 @@
   nix-update-script,
 }:
 let
-  version = "0.6.0";
+  version = "0.7.0";
   src = fetchFromGitHub {
     owner = "go-gremlins";
     repo = "gremlins";
     rev = "v${version}";
-    hash = "sha256-QwMj7aA4eafMT25gBLAomZMliCbueoEsDHD/nxtnmk4=";
+    hash = "sha256-6hKB2gsWwvyGJMgZIq5nOwkDvlnb/DYd7IyX1Q5u7o4=";
   };
 in
 buildGoApplication {
