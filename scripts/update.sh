@@ -16,6 +16,11 @@ declare -A manual_only=(
   ["unified"]="a package set, not a package: each upstream repo carries a vendored lockfile and, for monorepos, a workspaces.json from workspaces.sh"
 )
 
+# Packages whose src host nix-update reads no versions from.
+declare -A version_url=(
+  ["context-mapper-cli"]="https://github.com/ContextMapper/context-mapper-cli"
+)
+
 pin() { sed -n 's/^[[:space:]]*'"$1"' = "\(.*\)";/\1/p' "$2" | head -n1; }
 
 list() {
@@ -55,7 +60,7 @@ released() {
   elif [[ $at == *'"Not Found"'* ]]; then
     gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null || true
   else
-    echo "release lookup for $owner/$repo $rev failed" >&2
+    echo "release lookup for $owner/$repo $rev failed: ${at:-no response}" >&2
     return 1
   fi
 }
@@ -65,6 +70,7 @@ bump() {
   local -a extra=()
   old=$(pin version "$dir/default.nix")
   [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
+  [[ -n ${version_url[$name]:-} ]] && extra+=(--url "${version_url[$name]}")
 
   nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
   git diff --quiet -- "$dir" && return
