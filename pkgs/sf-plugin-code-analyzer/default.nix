@@ -7,11 +7,11 @@
 }:
 mkSfPlugin {
   pname = "sf-plugin-code-analyzer";
-  version = "5.16.0";
+  version = "5.17.0";
   npmName = "@salesforce/plugin-code-analyzer";
 
-  hash = "sha256-1rKVldKQ0mEJm/8V+t3EYKTKwXMMSiOPM6/TVAN1npE=";
-  npmDepsHash = "sha256-6qZ2LGYEJ95CgWq+vrUla0NnJHJCbAE0ShQBVkpe+wM=";
+  hash = "sha256-48b/DbbniNNqY8cywY2HTUEnCh1blryIHkeveUtMU7U=";
+  npmDepsHash = "sha256-mDc6OCsqTxuuYoeNG63vu5QZ/Xu5BaYPs6VkPOyeCTY=";
 
   # The PMD, SFGE and ApexGuru engines run bundled jars, and the Flow engine
   # runs a bundled Python module. Both are looked up on PATH.

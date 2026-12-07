@@ -8,14 +8,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "opencommit";
-  version = "3.3.12";
+  version = "4.0.0";
 
   # The published out/cli.cjs is an esbuild bundle that requires only Node
   # builtins, so the tarball's dependencies are never loaded. Wrapping the
   # bundle directly avoids installing ~115M of unreferenced node_modules.
   src = fetchzip {
     url = "https://registry.npmjs.org/opencommit/-/opencommit-${finalAttrs.version}.tgz";
-    hash = "sha256-8kqWw9AtevaR/05pYOS7bhwxgaSqFdwPa1NwF2MEjdY=";
+    hash = "sha256-XiAYuRxpfy6IvOHQNqo05oR7jL80j2ROUzUf6q90T0E=";
   };
 
   nativeBuildInputs = [ makeWrapper ];
