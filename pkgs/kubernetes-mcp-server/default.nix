@@ -6,12 +6,12 @@
   nix-update-script,
 }:
 let
-  version = "0.0.67";
+  version = "0.1.3";
   src = fetchFromGitHub {
     owner = "containers";
     repo = "kubernetes-mcp-server";
     rev = "v${version}";
-    hash = "sha256-rejF9JsszB3ZirZhoK1VDbCH/P0Xzmh4TJw5j+okj+M=";
+    hash = "sha256-GdOxzHS1zgJHh4EAqAj/WnjyavlBxmOIQw1tivhiCYw=";
   };
 in
 buildGoApplication {
