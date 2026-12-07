@@ -1,29 +1,29 @@
 diff --git a/graphify/detect.py b/graphify/detect.py
-index e5b83d3..e1a65c0 100644
+index 7c508c1..0e6c791 100644
 --- a/graphify/detect.py
 +++ b/graphify/detect.py
 @@ -45,7 +45,7 @@ _MANIFEST_PATH = str(out_path("manifest.json"))
  _MTIME_COARSE_S = 2.0
  _MTIME_SUBSECOND_S = 0.05
  
--CODE_EXTENSIONS = {'.py', '.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.ejs', '.ets', '.go', '.rs', '.vb', '.cbl', '.cob', '.cobol', '.cpy', '.java', '.groovy', '.gradle', '.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.cu', '.cuh', '.metal', '.rb', '.rake', '.swift', '.kt', '.kts', '.cs', '.scala', '.php', '.lua', '.luau', '.toc', '.zig', '.ps1', '.psm1', '.psd1', '.ex', '.exs', '.m', '.mm', '.ml', '.mli', '.jl', '.vue', '.svelte', '.astro', '.dart', '.v', '.sv', '.svh', '.vh', '.sql', '.r', '.f', '.F', '.f90', '.F90', '.f95', '.F95', '.f03', '.F03', '.f08', '.F08', '.pas', '.pp', '.dpr', '.dpk', '.lpr', '.inc', '.dfm', '.lfm', '.lpk', '.sh', '.bash', '.json', '.tf', '.tfvars', '.hcl', '.dm', '.dme', '.dmi', '.dmm', '.dmf', '.sln', '.slnx', '.csproj', '.fsproj', '.vbproj', '.xaml', '.razor', '.cshtml', '.cls', '.trigger', '.lisp', '.cl', '.lsp', '.asd', '.robot', '.resource', '.sol', '.erl', '.hrl', '.escript'}
-+CODE_EXTENSIONS = {'.py', '.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.ejs', '.ets', '.go', '.rs', '.vb', '.cbl', '.cob', '.cobol', '.cpy', '.java', '.groovy', '.gradle', '.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.cu', '.cuh', '.metal', '.rb', '.rake', '.swift', '.kt', '.kts', '.cs', '.scala', '.php', '.lua', '.luau', '.toc', '.zig', '.ps1', '.psm1', '.psd1', '.ex', '.exs', '.m', '.mm', '.ml', '.mli', '.jl', '.vue', '.svelte', '.astro', '.dart', '.v', '.sv', '.svh', '.vh', '.sql', '.r', '.f', '.F', '.f90', '.F90', '.f95', '.F95', '.f03', '.F03', '.f08', '.F08', '.pas', '.pp', '.dpr', '.dpk', '.lpr', '.inc', '.dfm', '.lfm', '.lpk', '.sh', '.bash', '.json', '.tf', '.tfvars', '.hcl', '.dm', '.dme', '.dmi', '.dmm', '.dmf', '.sln', '.slnx', '.csproj', '.fsproj', '.vbproj', '.xaml', '.razor', '.cshtml', '.cls', '.trigger', '.lisp', '.cl', '.lsp', '.asd', '.robot', '.resource', '.sol', '.erl', '.hrl', '.escript', '.tdl'}
- DOC_EXTENSIONS = {'.md', '.mdx', '.qmd', '.skill', '.txt', '.rst', '.html', '.yaml', '.yml', '.j2', '.jinja', '.jinja2'}
+-CODE_EXTENSIONS = {'.py', '.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.ejs', '.ets', '.go', '.rs', '.vb', '.liquid', '.css', '.cbl', '.cob', '.cobol', '.cpy', '.java', '.groovy', '.gradle', '.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.cu', '.cuh', '.metal', '.rb', '.rake', '.swift', '.kt', '.kts', '.cs', '.scala', '.php', '.lua', '.luau', '.toc', '.zig', '.ps1', '.psm1', '.psd1', '.ex', '.exs', '.m', '.mm', '.ml', '.mli', '.jl', '.vue', '.svelte', '.astro', '.dart', '.v', '.sv', '.svh', '.vh', '.sql', '.r', '.f', '.F', '.f90', '.F90', '.f95', '.F95', '.f03', '.F03', '.f08', '.F08', '.pas', '.pp', '.dpr', '.dpk', '.lpr', '.inc', '.dfm', '.lfm', '.lpk', '.sh', '.bash', '.json', '.yaml', '.yml', '.tf', '.tfvars', '.hcl', '.dm', '.dme', '.dmi', '.dmm', '.dmf', '.sln', '.slnx', '.csproj', '.fsproj', '.vbproj', '.xaml', '.razor', '.cshtml', '.cls', '.trigger', '.lisp', '.cl', '.lsp', '.asd', '.robot', '.resource', '.sol', '.erl', '.hrl', '.escript'}
++CODE_EXTENSIONS = {'.py', '.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.ejs', '.ets', '.go', '.rs', '.vb', '.liquid', '.css', '.cbl', '.cob', '.cobol', '.cpy', '.java', '.groovy', '.gradle', '.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.cu', '.cuh', '.metal', '.rb', '.rake', '.swift', '.kt', '.kts', '.cs', '.scala', '.php', '.lua', '.luau', '.toc', '.zig', '.ps1', '.psm1', '.psd1', '.ex', '.exs', '.m', '.mm', '.ml', '.mli', '.jl', '.vue', '.svelte', '.astro', '.dart', '.v', '.sv', '.svh', '.vh', '.sql', '.r', '.f', '.F', '.f90', '.F90', '.f95', '.F95', '.f03', '.F03', '.f08', '.F08', '.pas', '.pp', '.dpr', '.dpk', '.lpr', '.inc', '.dfm', '.lfm', '.lpk', '.sh', '.bash', '.json', '.yaml', '.yml', '.tf', '.tfvars', '.hcl', '.dm', '.dme', '.dmi', '.dmm', '.dmf', '.sln', '.slnx', '.csproj', '.fsproj', '.vbproj', '.xaml', '.razor', '.cshtml', '.cls', '.trigger', '.lisp', '.cl', '.lsp', '.asd', '.robot', '.resource', '.sol', '.erl', '.hrl', '.escript', '.tdl'}
+ DOC_EXTENSIONS = {'.md', '.mdx', '.qmd', '.skill', '.txt', '.rst', '.html', '.j2', '.jinja', '.jinja2', '.tpl'}
  PAPER_EXTENSIONS = {'.pdf'}
  IMAGE_EXTENSIONS = {'.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'}
 diff --git a/graphify/extract.py b/graphify/extract.py
-index a6c4fda..f2f76dc 100644
+index a292969..1c9067c 100644
 --- a/graphify/extract.py
 +++ b/graphify/extract.py
-@@ -85,6 +85,7 @@ from graphify.extractors.terraform import extract_terraform, prepare_terraform,
+@@ -109,6 +109,7 @@ from graphify.extractors.terraform import extract_terraform, prepare_terraform,
  from graphify.extractors.verilog import extract_verilog  # noqa: F401
- from graphify.extractors.vbnet import extract_vbnet, resolve_vbnet_partial_calls  # noqa: F401
+ from graphify.extractors.vbnet import extract_vbnet, resolve_vbnet_calls, resolve_vbnet_partial_calls  # noqa: F401
  from graphify.extractors.zig import extract_zig  # noqa: F401
 +from graphify.extractors.tdl import extract_tdl  # noqa: F401
  from graphify.security import sanitize_metadata
  from graphify.paths import disambiguate_ambiguous_candidates
  
-@@ -3800,6 +3801,7 @@ _LANG_FAMILY_BY_EXT: dict[str, str] = {
+@@ -5248,6 +5249,7 @@ _LANG_FAMILY_BY_EXT: dict[str, str] = {
      ".cs": "dotnet", ".vb": "dotnet", ".razor": "dotnet", ".cshtml": "dotnet", ".xaml": "dotnet",
      ".lua": "lua", ".luau": "lua",
      ".zig": "zig",
@@ -31,7 +31,7 @@ index a6c4fda..f2f76dc 100644
      ".ex": "elixir", ".exs": "elixir",
      ".jl": "julia",
      ".dart": "dart",
-@@ -8579,6 +8581,7 @@ _DISPATCH: dict[str, Any] = {
+@@ -12288,6 +12290,7 @@ _DISPATCH: dict[str, Any] = {
      ".luau": extract_lua,
      ".toc": extract_lua,
      ".zig": extract_zig,
@@ -39,7 +39,7 @@ index a6c4fda..f2f76dc 100644
      ".ps1": extract_powershell,
      ".psm1": extract_powershell,
      ".psd1": extract_powershell_manifest,
-@@ -8680,6 +8683,7 @@ _EXTRA_FOR_EXTENSION = {
+@@ -12391,6 +12394,7 @@ _EXTRA_FOR_EXTENSION = {
      ".asd": "commonlisp",
      ".robot": "robot",
      ".resource": "robot",
@@ -48,10 +48,10 @@ index a6c4fda..f2f76dc 100644
  
  # Substrings an extractor's error carries to classify why a dependency-backed
 diff --git a/graphify/extractors/__init__.py b/graphify/extractors/__init__.py
-index e2c8afc..336c073 100644
+index 9603440..92cc720 100644
 --- a/graphify/extractors/__init__.py
 +++ b/graphify/extractors/__init__.py
-@@ -34,6 +34,7 @@ from graphify.extractors.rust import extract_rust
+@@ -36,6 +36,7 @@ from graphify.extractors.rust import extract_rust
  from graphify.extractors.sln import extract_sln
  from graphify.extractors.solidity import extract_solidity
  from graphify.extractors.sql import extract_sql
@@ -59,7 +59,7 @@ index e2c8afc..336c073 100644
  from graphify.extractors.terraform import extract_terraform
  from graphify.extractors.verilog import extract_verilog
  from graphify.extractors.vbnet import extract_vbnet
-@@ -69,6 +70,7 @@ LANGUAGE_EXTRACTORS: dict[str, Callable[[Path], dict]] = {
+@@ -73,6 +74,7 @@ LANGUAGE_EXTRACTORS: dict[str, Callable[[Path], dict]] = {
      "sln": extract_sln,
      "solidity": extract_solidity,
      "sql": extract_sql,
@@ -354,10 +354,10 @@ index 0000000..db7c914
 +
 +    return {"nodes": nodes, "edges": edges}
 diff --git a/graphify/rcfile.py b/graphify/rcfile.py
-index 110c0ec..422e29a 100644
+index 187819d..727a6c0 100644
 --- a/graphify/rcfile.py
 +++ b/graphify/rcfile.py
-@@ -57,6 +57,7 @@ LANGUAGE_ALIASES: dict[str, str] = {
+@@ -63,6 +63,7 @@ LANGUAGE_ALIASES: dict[str, str] = {
      "swift": ".swift",
      "lua": ".lua",
      "zig": ".zig",
@@ -366,15 +366,15 @@ index 110c0ec..422e29a 100644
      "julia": ".jl",
      "dart": ".dart",
 diff --git a/pyproject.toml b/pyproject.toml
-index 5beee56..ed1ee7d 100644
+index b74e9d6..8742722 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -123,6 +123,7 @@ vbnet = ["tree-sitter-vb-dotnet==0.3.0"]
+@@ -142,6 +142,7 @@ vbnet = ["tree-sitter-vb-dotnet==0.3.0"]
  r = ["tree-sitter-language-pack==0.11.0"]
  erlang = ["tree-sitter-language-pack==0.11.0"]
  solidity = ["tree-sitter-solidity==1.2.13"]
 +tdl = ["tree-sitter-tdl"]
- all = ["mcp>=1,<3", "starlette>=1.3.1,<2", "neo4j", "falkordb", "pypdf>=6.16.1", "markdownify", "watchdog", "graspologic; python_version < '3.13'", "graspologic-native>=1.3.1,<2; python_version >= '3.13'", "python-docx", "openpyxl", "psycopg[binary]", "faster-whisper; python_version >= '3.11'", "yt-dlp>=2026.7.4", "matplotlib", "pillow>=12.3.0", "numpy>=2.0; python_version >= '3.13'", "openai", "tiktoken", "boto3", "anthropic", "tree-sitter-sql", "jieba; python_version < '3.12'", "jieba-py>=0.46.12,<1; python_version >= '3.12'", "tree-sitter-dm>=0.25,<0.26", "tree-sitter-hcl", "tree-sitter-pascal", "tree-sitter-ocaml", "tree-sitter-commonlisp", "robotframework>=4.0", "tree-sitter-vb-dotnet==0.3.0", "tree-sitter-language-pack==0.11.0", "tree-sitter-solidity==1.2.13"]
+ all = ["mcp>=1,<3", "starlette>=1.3.1,<2", "anyio>=4.14.2", "neo4j", "falkordb", "pypdf>=6.21.4", "markdownify", "watchdog", "graspologic; python_version < '3.13'", "graspologic-native>=1.3.1,<2; python_version >= '3.13'", "python-docx", "openpyxl", "psycopg[binary]", "faster-whisper; python_version >= '3.11'", "av>=11,<19; python_version >= '3.11'", "yt-dlp>=2026.7.4", "matplotlib", "pillow>=13.0.0", "numpy>=2.0; python_version >= '3.13'", "openai", "tiktoken", "boto3", "anthropic", "tree-sitter-sql", "jieba; python_version < '3.12'", "jieba-py>=0.46.12,<1; python_version >= '3.12'", "tree-sitter-dm>=0.25,<0.26", "tree-sitter-hcl", "tree-sitter-pascal", "tree-sitter-ocaml", "tree-sitter-commonlisp", "robotframework>=4.0", "tree-sitter-vb-dotnet==0.3.0", "tree-sitter-language-pack==0.11.0", "tree-sitter-solidity==1.2.13"]
  
  [project.scripts]
 diff --git a/tests/fixtures/tdl/common.tdl b/tests/fixtures/tdl/common.tdl
@@ -480,10 +480,10 @@ index 0000000..f1b701f
 +  Order => key(id)
 +}
 diff --git a/tests/test_languages.py b/tests/test_languages.py
-index 1960405..97e681c 100644
+index b366e18..2b40f98 100644
 --- a/tests/test_languages.py
 +++ b/tests/test_languages.py
-@@ -5799,3 +5799,166 @@ def test_julia_qualified_functor_uses_type_not_variable(tmp_path):
+@@ -6544,3 +6544,166 @@ def test_julia_qualified_functor_uses_type_not_variable(tmp_path):
      call_nodes = [n for n in r["nodes"] if n["id"].endswith("_call")]
      # Module-qualified receiver types resolve to the bare type, never the variable.
      assert [n["label"] for n in call_nodes] == ["(Box)()"]
