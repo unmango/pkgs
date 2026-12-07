@@ -25,7 +25,8 @@ buildGoApplication {
   # CGO_ENABLED=0 selects the pure-Go btrfs/devicemapper/openpgp stubs
   CGO_ENABLED = 0;
   # gomod2nix hook: space-joined list → word-split per tag; comma-sep string → single -tags=... flag
-  tags = "json1,exclude_graphdriver_devicemapper,exclude_graphdriver_btrfs,containers_image_openpgp";
+  # http2legacy: under Go 1.27, x/net/http2 drops TrailerPrefix, which this grpc still uses.
+  tags = "json1,exclude_graphdriver_devicemapper,exclude_graphdriver_btrfs,containers_image_openpgp,http2legacy";
 
   ldflags = [
     "-w"
