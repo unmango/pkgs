@@ -82,7 +82,7 @@ Run a bump locally with `nix develop -c ./scripts/update.sh --bump <name>`.
 
 ## CI
 
-`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds only the checks and packages whose `.drv` changed, on x86_64-linux, aarch64-linux and aarch64-darwin, and pushes packages built on `main` to the `unstoppablemango` cachix cache. A weekly scheduled run builds everything. A separate `codegen` job runs `make generate` and fails if the README diff is non-empty, so keep the generated table committed. `required`, the check `main` requires, needs both.
+`.github/workflows/ci.yml` calls `unmango/ci`'s `collection-ci.yml`, which builds only the checks and packages whose `.drv` changed, on x86_64-linux and aarch64-linux, and pushes packages built on `main` to the `unstoppablemango` cachix cache. A weekly scheduled run builds everything. A separate `codegen` job runs `make generate` and fails if the README diff is non-empty, so keep the generated table committed. `required`, the check `main` requires, needs both.
 
 Renovate keeps `flake.lock` and leaves `pkgs/**` alone, since the lockfiles there are vendored from upstream and belong to the package updates.
 
