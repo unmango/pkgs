@@ -80,7 +80,15 @@ bump() {
   old=$(pin version "$dir/default.nix")
   [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
   [[ -n ${version_url[$name]:-} ]] && extra+=(--url "${version_url[$name]}")
-  [[ $name == go_1_* ]] && extra+=(--version "$(latest_go "$name")")
+  if [[ $name == go_1_* ]]; then
+    local latest
+    latest=$(latest_go "$name")
+    [[ -n $latest ]] || {
+      echo "no $name point release found" >&2
+      return 1
+    }
+    extra+=(--version "$latest")
+  fi
 
   nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
   git diff --quiet -- "$dir" && return

@@ -4,13 +4,13 @@
 final: prev:
 let
   inherit (prev) lib;
-  lines = lib.filter (lib.hasPrefix "go_1_") (lib.attrNames (builtins.readDir ./.));
+  lines = lib.filter (lib.hasPrefix "go_1_") (lib.attrNames (builtins.readDir ../pkgs));
 
   toolchain =
     line:
     let
       # prev.callPackage resolves arguments from final, which is this overlay.
-      pinned = prev.callPackage ./${line} { ${line} = prev.${line}; };
+      pinned = prev.callPackage ../pkgs/${line} { ${line} = prev.${line}; };
     in
     # A pin older than nixpkgs never downgrades it.
     if lib.versionOlder prev.${line}.version pinned.version then

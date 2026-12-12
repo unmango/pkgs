@@ -50,7 +50,7 @@
         ./pkgs
       ];
 
-      flake.overlays.go = import ./pkgs/go.nix;
+      flake.overlays.go = import ./overlays/go.nix;
 
       perSystem =
         {
