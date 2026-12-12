@@ -21,6 +21,7 @@ Any Nix user. No support guarantees or SLAs.
 ## Overlays
 
 - `overlays.default` — all packages
+- `overlays.go` — newer Go point releases than nixpkgs carries, for the toolchain only
 - Category overlays (e.g. `overlays.k8s`, `overlays.terraform`) as groups grow
 
 ## Upstream policy

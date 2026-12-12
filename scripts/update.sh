@@ -65,12 +65,30 @@ released() {
   fi
 }
 
+# The newest point release on a Go package's release line (go_1_27 -> 1.27.N).
+# nix-update reads no versions from go.dev, and golang/go tags no GitHub releases.
+latest_go() {
+  local line=${1#go_}
+  line=${line/_/\\.}
+  curl -fsS https://proxy.golang.org/golang.org/toolchain/@v/list |
+    sed -n "s/^v0\.0\.1-go\(${line}\.[0-9]*\)\.linux-amd64$/\1/p" | sort -V | tail -n1
+}
+
 bump() {
   local name=$1 dir="pkgs/$1" days=${MIN_RELEASE_AGE_DAYS:-3} old new at
   local -a extra=()
   old=$(pin version "$dir/default.nix")
   [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
   [[ -n ${version_url[$name]:-} ]] && extra+=(--url "${version_url[$name]}")
+  if [[ $name == go_1_* ]]; then
+    local latest
+    latest=$(latest_go "$name")
+    [[ -n $latest ]] || {
+      echo "no $name point release found" >&2
+      return 1
+    }
+    extra+=(--version "$latest")
+  fi
 
   nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
   git diff --quiet -- "$dir" && return
