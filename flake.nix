@@ -50,6 +50,8 @@
         ./pkgs
       ];
 
+      flake.overlays.go = import ./pkgs/go.nix;
+
       perSystem =
         {
           config,
@@ -106,6 +108,21 @@
               };
             in
             pkgs.writeText "overlay-eval" consumer.gossamer.name;
+
+          # overlays.go swaps the toolchain and leaves the builders on nixpkgs' Go.
+          checks.overlay-go =
+            let
+              consumer = import inputs.nixpkgs {
+                inherit system;
+                overlays = [ inputs.self.overlays.go ];
+              };
+              pin = config.packages.go_1_27.version;
+              newest = if pkgs.lib.versionOlder pkgs.go.version pin then pin else pkgs.go.version;
+            in
+            assert consumer.go.version == newest;
+            # Packaged Go programs, built by buildGoModule, stay as they were.
+            assert consumer.gopls.drvPath == pkgs.gopls.drvPath;
+            pkgs.writeText "overlay-go-eval" consumer.go.version;
 
           devShells.default = pkgs.mkShellNoCC {
             packages = with pkgs; [

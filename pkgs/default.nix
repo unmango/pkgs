@@ -106,7 +106,13 @@
       # caches the whole set without a hand-kept list.
       unifiedDerivations = lib.filterAttrs (_: lib.isDerivation) unifiedPackages;
 
-      packages = unifiedDerivations // basePackages;
+      # Out of basePackages, so overlays.default never swaps a consumer's Go.
+      goPackages = {
+        go_1_26 = callPackage ./go_1_26 { };
+        go_1_27 = callPackage ./go_1_27 { };
+      };
+
+      packages = unifiedDerivations // basePackages // goPackages;
 
       # Unfree, prebuilt vendor binaries. Held out of `packages` because CI
       # builds every package and pushes it to the public cache, which would

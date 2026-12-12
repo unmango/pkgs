@@ -40,6 +40,10 @@ If a patch fails to apply to two graphify releases in a row, remove it (with its
 **`pkgs/python-packages/`** — a python package-set extension (`final: prev:`) of libraries CumulusCI needs that nixpkgs lacks.
 `pkgs/default.nix` applies it twice: to a pinned `python313` (CumulusCI requires <3.14) and to `overlayAttrs.pythonPackagesExtensions`, so overlay consumers get them on every interpreter.
 
+**`pkgs/go.nix`** — `overlays.go`, kept out of `overlays.default`: it sets each `go_1_NN` that has a `pkgs/go_1_NN/` pin to that pin when it is newer than nixpkgs', and points every `buildGoNNNModule` back at nixpkgs' Go, so only the toolchain changes and packaged Go programs keep their cache.nixos.org hits (`checks.overlay-go`).
+The pins are `packages` but not `basePackages`, so CI caches them without the README table or `overlays.default` picking them up.
+`scripts/update.sh` reads their latest point release from proxy.golang.org, since go.dev and golang/go give nix-update nothing to read; drop a line's pin when nixpkgs drops the line.
+
 **`lib/go/`** — `mkUpdateDeps src` builds the `update-deps` script that `passthru` exposes as `.#<name>.update-deps`.
 
 **`lib/maintainers.nix`** — extends `pkgs.lib.maintainers` with the local `UnstoppableMango` entry. Referenced in every `meta.maintainers` block.
