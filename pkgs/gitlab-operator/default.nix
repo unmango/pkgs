@@ -5,13 +5,13 @@
   nix-update-script,
 }:
 let
-  version = "3.6.3";
+  version = "3.6.4";
   src = fetchFromGitLab {
     group = "gitlab-org";
     owner = "cloud-native";
     repo = "gitlab-operator";
     rev = version;
-    hash = "sha256-7nFXlcxP/y9eB2TO6d4w/7wT7b7qXSRU7PfsZDwgOfg=";
+    hash = "sha256-8MibAhjoj6cI6cBF4jMUcJhYkldVBm0g9VUHW9uSo4E=";
   };
 in
 # buildGoModule rather than buildGoApplication: helm v4 resolves the Kubernetes
