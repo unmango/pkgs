@@ -137,10 +137,6 @@ schema = 3
     version = 'v5.5.0'
     hash = 'sha256-FoMSgy+VQKVPgPr6xr/OZn9QeYhwtDFlSYjpQDs77AA='
 
-  [mod.'github.com/go-jose/go-jose/v3']
-    version = 'v3.0.5'
-    hash = 'sha256-DBme+W3VOQ+YkLvNjgnu+Br766dx3f2GJlnqo31hRDQ='
-
   [mod.'github.com/go-playground/locales']
     version = 'v0.14.1'
     hash = 'sha256-BMJGAexq96waZn60DJXZfByRHb8zA/JP/i6f/YrW9oQ='
@@ -249,6 +245,10 @@ schema = 3
     version = 'v0.16.0'
     hash = 'sha256-hGo275DJlyLtcifSLpWnk8jardOksdeX9lH4lBeE3gI='
 
+  [mod.'github.com/mxschmitt/playwright-go']
+    version = 'v0.6401.0'
+    hash = 'sha256-gEsV3UQ523MjVbr2o3lIWkciZhgXUCZGgzZPalY0Umo='
+
   [mod.'github.com/ncruces/go-strftime']
     version = 'v1.1.0'
     hash = 'sha256-Q8VG+Tvb9/dr6p/wLbHwe4Myk8e+dtbVSlgoCfE6t3M='
@@ -256,10 +256,6 @@ schema = 3
   [mod.'github.com/pkg/browser']
     version = 'v0.0.0-20240102092130-5ac0b6a4141c'
     hash = 'sha256-9iaSHHpcA1fXVF5f8RlKyo1DSoHx7eGXIC2/4LFaoBY='
-
-  [mod.'github.com/playwright-community/playwright-go']
-    version = 'v0.6000.0'
-    hash = 'sha256-oCbt6wjwUtM6uxZfwqD4kWrFSb0/vo8wMXAHAlbi0Gk='
 
   [mod.'github.com/pressly/goose/v3']
     version = 'v3.29.0'
