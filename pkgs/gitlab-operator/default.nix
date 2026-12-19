@@ -5,13 +5,13 @@
   nix-update-script,
 }:
 let
-  version = "3.6.4";
+  version = "3.7.0";
   src = fetchFromGitLab {
     group = "gitlab-org";
     owner = "cloud-native";
     repo = "gitlab-operator";
     rev = version;
-    hash = "sha256-8MibAhjoj6cI6cBF4jMUcJhYkldVBm0g9VUHW9uSo4E=";
+    hash = "sha256-rJPN9/y98nxURjPrSR4srGDUX+HrfvK4fhqMqHzBCRg=";
   };
 in
 # buildGoModule rather than buildGoApplication: helm v4 resolves the Kubernetes
@@ -22,7 +22,7 @@ buildGoModule {
   pname = "gitlab-operator";
   inherit version src;
 
-  vendorHash = "sha256-VDx4Nx3dI1KASAGuL65Pd8pvynfyybJq2nOpNEI/WxU=";
+  vendorHash = "sha256-6A+M9Q6LJpyXAqfX7ZwAopqxs/G0Qji2MGVhnd/miis=";
   subPackages = [ "cmd/manager" ];
 
   # Upstream builds the manager statically for the ubi-micro runtime image.
