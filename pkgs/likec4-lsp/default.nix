@@ -7,7 +7,7 @@
   nix-update-script,
 }:
 let
-  version = "1.61.1";
+  version = "1.62.0";
 in
 buildNpmPackage {
   pname = "likec4-lsp";
@@ -19,7 +19,7 @@ buildNpmPackage {
   # package-lock.json from the unpacked source.
   src = fetchzip {
     url = "https://registry.npmjs.org/@likec4/lsp/-/lsp-${version}.tgz";
-    hash = "sha256-CTE+L0nUEp+1DWqkMnc4ZkD0DoM7EWcwASNKqtoRI8A=";
+    hash = "sha256-UHZ3jGibX54X5tZfJ9RzpNwZXLpi9AHzpMTaj6d2+/0=";
     nativeBuildInputs = [ jq ];
     postFetch = ''
       jq 'del(.devDependencies)' "$out/package.json" > "$out/package.json.tmp"
@@ -31,7 +31,7 @@ buildNpmPackage {
     cp ${./package-lock.json} package-lock.json
   '';
 
-  npmDepsHash = "sha256-dtH5/Zb9hlBWD4exiwrKBzKAcMdNs6gQYFPOiTRwNXE=";
+  npmDepsHash = "sha256-9VM44oB3Td/+7uMYzGG4oJT+g+3IwGHdbVu3fASt0sc=";
 
   dontNpmBuild = true;
 
