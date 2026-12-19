@@ -8,7 +8,7 @@
   nix-update-script,
 }:
 let
-  version = "1.61.1";
+  version = "1.62.0";
 
   # Injected into the minified bundle, so it can't use imports or any of the
   # bundle's minified identifiers. TMPDIR is the last resort, for sandboxed
@@ -27,7 +27,7 @@ buildNpmPackage (finalAttrs: {
   # regenerate package-lock.json from the unpacked source.
   src = fetchzip {
     url = "https://registry.npmjs.org/likec4/-/likec4-${version}.tgz";
-    hash = "sha256-T0Z78LWod5bKFPwloKCTPRwMYreigEVNoAaOPNbfrjo=";
+    hash = "sha256-esmFNvB6WoZGYEd2zx+VAFB1VWm0ESA3t/s7zjSMT/o=";
     nativeBuildInputs = [ jq ];
     postFetch = ''
       jq 'del(.devDependencies)' "$out/package.json" > "$out/package.json.tmp"
@@ -63,7 +63,7 @@ buildNpmPackage (finalAttrs: {
     fi
   '';
 
-  npmDepsHash = "sha256-VRbd9+gxg5XZ0Uxq7nr4rJEFTcyMAdWUyqnqbxywI7o=";
+  npmDepsHash = "sha256-hF1TQcWe8thwEsBOoBXveScDjBMXvBMdKr4MrNgXec8=";
 
   # playwright ships without an install script, so no browser download
   # happens here. Browsers for `likec4 export png` come from a separate
