@@ -2,7 +2,7 @@
   callPackage,
   fetchFromGitHub,
   lib,
-  llvmPackages_18,
+  llvmPackages_22,
   makeWrapper,
   nix-update-script,
   pkg-config,
@@ -50,7 +50,7 @@ rustPlatform.buildRustPackage {
 
   # `gos build` shells out to `opt`/`llc` at runtime, not just build time.
   postInstall = ''
-    wrapProgram $out/bin/gos --prefix PATH : ${lib.makeBinPath [ llvmPackages_18.llvm ]}
+    wrapProgram $out/bin/gos --prefix PATH : ${lib.makeBinPath [ llvmPackages_22.llvm ]}
   '';
 
   passthru.updateScript = nix-update-script { };
