@@ -14,6 +14,7 @@
   OVMF,
   qemu_kvm,
   virtiofsd,
+  xdg-utils,
 }:
 # Claude Desktop runs against a pure store path with no FHS layout under it,
 # which breaks the MCP servers it spawns (they expect node, uv and openssl on a
@@ -85,6 +86,8 @@ buildFHSEnv {
     qemu_kvm
     uv
     virtiofsd
+    # Claude Code's browser opener probes /usr/bin/xdg-open before PATH.
+    xdg-utils
   ];
 
   runScript = "${claude-desktop}/bin/claude-desktop";
