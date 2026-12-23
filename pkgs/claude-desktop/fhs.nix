@@ -90,6 +90,12 @@ buildFHSEnv {
     xdg-utils
   ];
 
+  # The sandbox hides the host's /usr, so on a non-NixOS host xdg-open finds no
+  # browser or kde-open. The portal runs outside the sandbox and sees both.
+  profile = ''
+    export NIXOS_XDG_OPEN_USE_PORTAL=1
+  '';
+
   runScript = "${claude-desktop}/bin/claude-desktop";
 
   extraInstallCommands = ''
