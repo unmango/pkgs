@@ -34,6 +34,7 @@ Unfree vendor binaries are the exception: they live in `pkgs/default.nix`'s `unf
 
 **`pkgs/graphify/`** — carries `tdl.patch` and `nix.patch`, extractors for TDL (UnstoppableMango/tdl) and Nix that are not upstream, each written as the upstream pull request would be.
 The Nix extractor lives outside its patch as plain files, which `postPatch` copies into the source: `nix.py` to `graphify/extractors/nix.py`, `tests/test_nix.py`, and `tests/fixtures/nix/` (excluded from treefmt, since the fixtures are extractor input). `nix.patch` holds only the edits registering `.nix` in graphify's own files, and applies on top of `tdl.patch`, since both extend the same extension tables.
+`postPatch` adds both extensions to `CODE_EXTENSIONS`, a single line upstream often extends.
 Their tests run in `checkPhase` and skip without the grammar, which graphify does not install by default (this repo never pins tdl, and nixpkgs' `tree-sitter-nix` is left out to match); `passthru.withGrammars` rebuilds graphify with extra grammar packages, a list or a function of `python3.pkgs`, and runs them with the grammar it is given.
 If a patch fails to apply to two graphify releases in a row, remove it (with its plain files for the Nix one, and `withGrammars` with the last one) rather than editing graphify's core files to fit.
 
