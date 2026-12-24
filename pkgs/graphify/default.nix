@@ -6,7 +6,7 @@
   runCommand,
 }:
 let
-  version = "0.9.129";
+  version = "0.9.132";
 
   # grammars: extra tree-sitter grammar packages, built against python3, for
   # the extractors that import one only when it is installed.
@@ -21,7 +21,7 @@ let
         src = fetchPypi {
           pname = "graphifyy";
           inherit version;
-          hash = "sha256-T7N4kZfw0APwudXD9MaSHTAN4Rp47oDAqAh6uU3pDYQ=";
+          hash = "sha256-EwRXOke25GOHCYuxNssjQ216Q3vrV8CdmGK5fgRt1F8=";
         };
 
         build-system = with python3.pkgs; [ setuptools ];
@@ -83,8 +83,11 @@ let
 
         # The Nix extractor, its fixtures, and its tests, which nix.patch
         # registers. Kept as plain files rather than in the patch, so they are
-        # edited directly.
+        # edited directly. Upstream keeps CODE_EXTENSIONS on one line and often
+        # extends it, which would break a patch hunk.
         postPatch = ''
+          substituteInPlace graphify/detect.py \
+            --replace-fail "CODE_EXTENSIONS = {" "CODE_EXTENSIONS = {'.tdl', '.nix', "
           cp ${./nix.py} graphify/extractors/nix.py
           cp ${./tests/test_nix.py} tests/test_nix.py
           mkdir -p tests/fixtures
