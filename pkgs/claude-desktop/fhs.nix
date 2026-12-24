@@ -14,6 +14,7 @@
   OVMF,
   qemu_kvm,
   virtiofsd,
+  xdg-utils,
 }:
 # Claude Desktop runs against a pure store path with no FHS layout under it,
 # which breaks the MCP servers it spawns (they expect node, uv and openssl on a
@@ -85,7 +86,15 @@ buildFHSEnv {
     qemu_kvm
     uv
     virtiofsd
+    # Claude Code's browser opener probes /usr/bin/xdg-open before PATH.
+    xdg-utils
   ];
+
+  # The sandbox hides the host's /usr, so on a non-NixOS host xdg-open finds no
+  # browser or kde-open. The portal runs outside the sandbox and sees both.
+  profile = ''
+    export NIXOS_XDG_OPEN_USE_PORTAL=1
+  '';
 
   runScript = "${claude-desktop}/bin/claude-desktop";
 
