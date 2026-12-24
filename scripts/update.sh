@@ -57,6 +57,9 @@ released() {
   # gh prints the error body to stdout. Only a 404 falls back to the commit date.
   if at=$(gh api "repos/$owner/$repo/releases/tags/$rev" --jq .published_at 2>/dev/null); then
     echo "$at"
+  elif [[ $at == *'IP allow list'* ]]; then
+    # The owner's IP allow list rejects the runner's token but not an anonymous read of a public repo.
+    curl -fsS "https://api.github.com/repos/$owner/$repo/releases/tags/$rev" | jq -er .published_at
   elif [[ $at == *'"Not Found"'* ]]; then
     gh api "repos/$owner/$repo/commits/$rev" --jq .commit.committer.date 2>/dev/null || true
   else
@@ -75,7 +78,7 @@ latest_go() {
 }
 
 bump() {
-  local name=$1 dir="pkgs/$1" days=${MIN_RELEASE_AGE_DAYS:-3} old new at
+  local name=$1 dir="pkgs/$1" days=${MIN_RELEASE_AGE_DAYS:-3} old new at nixpkgs
   local -a extra=()
   old=$(pin version "$dir/default.nix")
   [[ -f $dir/package-lock.json ]] && extra+=(--generate-lockfile)
@@ -90,7 +93,10 @@ bump() {
     extra+=(--version "$latest")
   fi
 
-  nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
+  # nix-update's merged-patch check imports <nixpkgs>, which CI runners leave off NIX_PATH.
+  nixpkgs=$(nix eval --raw --impure --expr "(builtins.getFlake \"$PWD\").inputs.nixpkgs.outPath")
+  NIX_PATH="nixpkgs=$nixpkgs${NIX_PATH:+:$NIX_PATH}" \
+    nix-update --flake "$name" --override-filename "$dir/default.nix" "${extra[@]}" >&2
   git diff --quiet -- "$dir" && return
 
   new=$(pin version "$dir/default.nix")
