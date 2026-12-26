@@ -6,12 +6,12 @@
   nix-update-script,
 }:
 let
-  version = "4.6.0";
+  version = "4.6.1";
   src = fetchFromGitHub {
     owner = "rusq";
     repo = "slackdump";
     rev = "v${version}";
-    hash = "sha256-pnqe8HBG8xBE9QeqStcQs2eNKdYIoNh4KrkiBORoU4w=";
+    hash = "sha256-fZrHn4S7TfyziJZvOgUq7uM3lh6LY8YY34NH8bzlle8=";
   };
 in
 buildGoApplication {
