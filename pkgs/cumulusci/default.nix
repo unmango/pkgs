@@ -6,7 +6,7 @@
   python313Packages,
 }:
 let
-  version = "4.10.1";
+  version = "4.11.0";
 
   # rst2ansi (last released 2018) imports docutils.utils.error_reporting,
   # which was removed in docutils 0.21. Pin a standalone docutils to the last
@@ -39,7 +39,7 @@ python313Packages.buildPythonApplication {
     owner = "SFDO-Tooling";
     repo = "CumulusCI";
     tag = "v${version}";
-    hash = "sha256-uaf/UG2LKXubRa7J+HcRHgPiPDdNTLCtm3tsNiZigMM=";
+    hash = "sha256-lHvSTvxGV9wJviCwIPTnwjbWCII7q+vVpQZ6gbKvQsc=";
   };
 
   build-system = with python313Packages; [
