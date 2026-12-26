@@ -182,8 +182,8 @@ schema = 3
     hash = 'sha256-kA0osKfsc6Kp+nuGTRJyXZZlJt1D/kuEazKMWYCWcQ8='
 
   [mod.'github.com/klauspost/compress']
-    version = 'v1.20.1'
-    hash = 'sha256-saWVNlxTAS7/lNaGght51onyIDaAFV1Kx11g3+vPuX4='
+    version = 'v1.20.2'
+    hash = 'sha256-orccoWJf9iHg2y3NdiMDB90VLYXUk1GQwyJ9xz99jMs='
 
   [mod.'github.com/leodido/go-urn']
     version = 'v1.5.0'
