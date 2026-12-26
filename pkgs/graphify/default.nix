@@ -6,7 +6,7 @@
   runCommand,
 }:
 let
-  version = "0.9.132";
+  version = "0.9.133";
 
   # grammars: extra tree-sitter grammar packages, built against python3, for
   # the extractors that import one only when it is installed.
@@ -21,7 +21,7 @@ let
         src = fetchPypi {
           pname = "graphifyy";
           inherit version;
-          hash = "sha256-EwRXOke25GOHCYuxNssjQ216Q3vrV8CdmGK5fgRt1F8=";
+          hash = "sha256-ttfDCRvPKlkauOZvWJcqF8U42wFxrzpiEkqxzV++n90=";
         };
 
         build-system = with python3.pkgs; [ setuptools ];
