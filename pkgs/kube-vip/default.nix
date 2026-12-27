@@ -6,12 +6,12 @@
   nix-update-script,
 }:
 let
-  version = "1.3.2";
+  version = "1.3.3";
   src = fetchFromGitHub {
     owner = "kube-vip";
     repo = "kube-vip";
     rev = "v${version}";
-    hash = "sha256-dT9RAnyWkaa0+J3wB6p/yXYIDbUWpvLaP90VwlcWRtw=";
+    hash = "sha256-m/9JYeqX7RL0dfXdLxU6izZFr9p2cWJQTZh+7PlUuAc=";
   };
 in
 buildGoApplication {
