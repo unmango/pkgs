@@ -5,10 +5,8 @@
   llvmPackages_22,
   makeWrapper,
   nix-update-script,
-  pkg-config,
   rustPlatform,
   stdenv,
-  zstd,
 }:
 let
   version = "0.78.6";
@@ -32,9 +30,14 @@ rustPlatform.buildRustPackage {
   # so the file exists at the expected path when build.rs tries to copy it.
   # On macOS, build.rs suffixes that path with the deployment target.
   #
+  # nixpkgs' cargo setup hook links zstd-sys against the system libzstd, which
+  # puts `-lzstd` on every `gos build` link line. Bundling it keeps the runtime
+  # staticlib self-contained, as upstream does for bzip2.
+  #
   # From cargo 1.100, OUT_DIR sits one level deeper, so build.rs resolves its
   # target directory to target/<triple>/release; the link serves that layout too.
   preBuild = ''
+    unset ZSTD_SYS_USE_PKG_CONFIG
     staticlib=runtime-staticlib${lib.optionalString stdenv.hostPlatform.isDarwin "-macos$MACOSX_DEPLOYMENT_TARGET"}
     cargo build -p gossamer-runtime \
       --target-dir target/$staticlib \
@@ -44,12 +47,7 @@ rustPlatform.buildRustPackage {
     ln -s ../../$staticlib target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/$staticlib
   '';
 
-  nativeBuildInputs = [
-    makeWrapper
-    pkg-config
-  ];
-
-  buildInputs = [ zstd ];
+  nativeBuildInputs = [ makeWrapper ];
 
   # Tests invoke `gos build` which requires LLVM opt at runtime.
   doCheck = false;
