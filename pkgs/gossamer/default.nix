@@ -31,11 +31,17 @@ rustPlatform.buildRustPackage {
   # but produces no file (vendor/env mismatch in subprocess). Pre-building here
   # so the file exists at the expected path when build.rs tries to copy it.
   # On macOS, build.rs suffixes that path with the deployment target.
+  #
+  # From cargo 1.100, OUT_DIR sits one level deeper, so build.rs resolves its
+  # target directory to target/<triple>/release; the link serves that layout too.
   preBuild = ''
+    staticlib=runtime-staticlib${lib.optionalString stdenv.hostPlatform.isDarwin "-macos$MACOSX_DEPLOYMENT_TARGET"}
     cargo build -p gossamer-runtime \
-      --target-dir target/runtime-staticlib${lib.optionalString stdenv.hostPlatform.isDarwin "-macos$MACOSX_DEPLOYMENT_TARGET"} \
+      --target-dir target/$staticlib \
       --release \
       --offline
+    mkdir -p target/${stdenv.hostPlatform.rust.cargoShortTarget}/release
+    ln -s ../../$staticlib target/${stdenv.hostPlatform.rust.cargoShortTarget}/release/$staticlib
   '';
 
   nativeBuildInputs = [
