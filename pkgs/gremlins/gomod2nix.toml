@@ -46,8 +46,8 @@ schema = 3
     hash = 'sha256-JC60PjKj7MvhZmUHTZ9p372FV72I9Mxvli3fivTbxuA='
 
   [mod.'github.com/mattn/go-isatty']
-    version = 'v0.0.20'
-    hash = 'sha256-qhw9hWtU5wnyFyuMbKx+7RB8ckQaFQ8D+8GKPkN3HHQ='
+    version = 'v0.0.24'
+    hash = 'sha256-pmq8KKIb2+qMF3E1cR2B7NAj5joF2tZduyXjIfIlkTk='
 
   [mod.'github.com/mitchellh/go-homedir']
     version = 'v1.1.0'
@@ -90,20 +90,24 @@ schema = 3
     hash = 'sha256-NkGFiDPoCxbr3LFsI6OCygjjkY0rdmg5ggvVVwpyDQ4='
 
   [mod.'golang.org/x/mod']
-    version = 'v0.43.0'
-    hash = 'sha256-JwZNuiZrkAScZmQqEvmF0mDzhgyJuf5H31YjeaZWshU='
+    version = 'v0.44.0'
+    hash = 'sha256-uaqH7warEQKDOl9zycDJTLOQs4nqztgr9ggoGIgWPrA='
+
+  [mod.'golang.org/x/sync']
+    version = 'v0.25.0'
+    hash = 'sha256-exsN7AZ9kxJ+V5TK5XewgUVKAu3L0FqmNe95mlPMMSI='
 
   [mod.'golang.org/x/sys']
-    version = 'v0.50.0'
-    hash = 'sha256-3T1I5T5pgbQBxRhN9Q2Ajvsy1kJW9WM/uddR9cOUVNA='
+    version = 'v0.51.0'
+    hash = 'sha256-VwpekRCcFYNHyIV2SEU1sy4ws1DkDI19wj2zzkee6Sc='
 
   [mod.'golang.org/x/text']
     version = 'v0.44.0'
     hash = 'sha256-dTeEJZSwSLJ5jumnR+JjT4gSpXW6E22IxT0aCrcf2vQ='
 
   [mod.'golang.org/x/tools']
-    version = 'v0.53.0'
-    hash = 'sha256-05pvkUzOLryJ0QDiEZ0SuZOIdxyEU9r3Yp+wU8LWpOY='
+    version = 'v0.54.0'
+    hash = 'sha256-+Dp2e+MXp5gJr1DIX4wZZaXnNx+44s+1h/Gs0y3qX/0='
 
   [mod.'gopkg.in/check.v1']
     version = 'v1.0.0-20190902080502-41f04d3bba15'
